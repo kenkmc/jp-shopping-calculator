@@ -100,11 +100,16 @@
                             </select>
                         </div>
                         <div>
-                            <label class="block text-xs font-semibold text-slate-500 mb-1">日本消費稅</label>
-                            <select id="jpTaxRate" class="w-full py-2 px-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-blue-500">
-                                <option value="10" selected>10% (一般商品)</option>
-                                <option value="8">8% (食品/飲料)</option>
-                            </select>
+                            <label class="block text-xs font-semibold text-slate-500 mb-1">日本消費稅 (%)</label>
+                            <div class="relative">
+                                <input type="number" id="jpTaxRate" min="0" max="100" step="0.1" value="10"
+                                    class="w-full pl-3 pr-7 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                <span class="absolute right-2.5 top-1/2 -translate-y-1/2 font-bold text-slate-400 text-xs">%</span>
+                            </div>
+                            <div class="flex gap-1 mt-1">
+                                <button type="button" onclick="setJpTaxRate(10)" class="text-[10px] px-1.5 py-0.5 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded border border-slate-200 transition-colors">10% 一般</button>
+                                <button type="button" onclick="setJpTaxRate(8)" class="text-[10px] px-1.5 py-0.5 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded border border-slate-200 transition-colors">8% 食品</button>
+                            </div>
                         </div>
                     </div>
 
@@ -129,10 +134,35 @@
                         </div>
                     </div>
 
-                    <!-- 退稅勾選 -->
-                    <div class="flex items-center justify-between p-2.5 bg-blue-50 rounded-xl border border-blue-100 mb-2">
-                        <span class="text-xs font-bold text-blue-900">辦理外國遊客退稅</span>
-                        <input type="checkbox" id="jpTaxFree" checked class="w-4 h-4 accent-blue-600 rounded cursor-pointer">
+                    <!-- 退稅勾選與手續費 -->
+                    <div class="p-2.5 bg-blue-50 rounded-xl border border-blue-100 mb-2 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-blue-900">辦理外國遊客退稅</span>
+                            <input type="checkbox" id="jpTaxFree" checked class="w-4 h-4 accent-blue-600 rounded cursor-pointer">
+                        </div>
+                        <div id="jpFeeContainer" class="pt-2 border-t border-blue-200/60">
+                            <div class="flex justify-between items-center mb-1">
+                                <label class="text-xs font-semibold text-blue-800">退稅手續費 (%)</label>
+                                <span class="text-[10px] text-blue-600">百貨公司常見 1.55%</span>
+                            </div>
+                            <div class="relative mb-1">
+                                <input type="number" id="jpFeeRate" min="0" max="10" step="0.01" value="0"
+                                    class="w-full pl-3 pr-7 py-1.5 bg-white border border-blue-200 rounded-lg text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                <span class="absolute right-2.5 top-1/2 -translate-y-1/2 font-bold text-slate-400 text-xs">%</span>
+                            </div>
+                            <div class="flex gap-1 mb-2">
+                                <button type="button" onclick="setJpFee(0)" class="text-[10px] px-2 py-0.5 bg-white hover:bg-blue-100 text-blue-800 rounded border border-blue-200 transition-colors">0% 無手續費</button>
+                                <button type="button" onclick="setJpFee(1.55)" class="text-[10px] px-2 py-0.5 bg-white hover:bg-blue-100 text-blue-800 rounded border border-blue-200 transition-colors">1.55% 百貨/Loft</button>
+                            </div>
+                            <!-- 手續費計算基準 -->
+                            <div>
+                                <label class="block text-[11px] font-semibold text-blue-800 mb-1">手續費計算基準</label>
+                                <select id="jpFeeBase" class="w-full py-1.5 px-2 bg-white border border-blue-200 rounded-lg text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                    <option value="dutyFree" selected>依未稅價計算 (多數日本百貨/Loft)</option>
+                                    <option value="taxIncluded">依含稅價計算</option>
+                                </select>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
@@ -142,6 +172,18 @@
                         <span>日圓實付：</span>
                         <span id="jpFinalJpy" class="font-semibold text-slate-700">¥0</span>
                     </div>
+
+                    <!-- 單據金額明細拆解 -->
+                    <div id="jpBreakdownBox" class="text-[11px] text-slate-600 bg-slate-50 p-2.5 rounded-xl my-2 space-y-1 border border-slate-200">
+                        <div class="flex justify-between"><span>商品未稅總額：</span><span id="bpDutyFree" class="font-medium text-slate-700">¥0</span></div>
+                        <div class="flex justify-between"><span>消費稅 (10%)：</span><span id="bpTax" class="font-medium text-slate-700">+¥0</span></div>
+                        <div class="flex justify-between text-rose-500"><span>退稅手續費：</span><span id="bpFee">-¥0</span></div>
+                        <div class="flex justify-between text-emerald-600 font-bold border-t border-slate-200/80 pt-1 mt-1">
+                            <span>預計退還現金 (払戻額)：</span>
+                            <span id="bpRefund">¥0</span>
+                        </div>
+                    </div>
+
                     <div class="text-sm font-bold text-slate-800 flex justify-between items-baseline">
                         <span>折合港幣：</span>
                         <span id="jpFinalHkd" class="text-xl text-blue-600 font-extrabold">HK$ 0</span>
@@ -263,12 +305,21 @@
 
         const jpPriceInput = document.getElementById('jpPrice');
         const jpTaxIncludedSelect = document.getElementById('jpTaxIncluded');
-        const jpTaxRateSelect = document.getElementById('jpTaxRate');
+        const jpTaxRateInput = document.getElementById('jpTaxRate');
         const jpCouponInput = document.getElementById('jpCouponInput');
         const jpTaxFreeCheckbox = document.getElementById('jpTaxFree');
+        const jpFeeRateInput = document.getElementById('jpFeeRate');
+        const jpFeeBaseSelect = document.getElementById('jpFeeBase');
+        const jpFeeContainer = document.getElementById('jpFeeContainer');
         const discountValDisplay = document.getElementById('discountValDisplay');
         const jpFinalJpyDisplay = document.getElementById('jpFinalJpy');
         const jpFinalHkdDisplay = document.getElementById('jpFinalHkd');
+
+        // 明細顯示元素
+        const bpDutyFree = document.getElementById('bpDutyFree');
+        const bpTax = document.getElementById('bpTax');
+        const bpFee = document.getElementById('bpFee');
+        const bpRefund = document.getElementById('bpRefund');
 
         const hkPriceInput = document.getElementById('hkPrice');
         const hkDiscountInput = document.getElementById('hkDiscount');
@@ -304,9 +355,21 @@
             renderHistory();
         });
 
+        // 快捷設定日本消費稅 %
+        window.setJpTaxRate = function(val) {
+            jpTaxRateInput.value = val;
+            calculate();
+        };
+
         // 快捷設定日本優惠券 %
         window.setJpCoupon = function(val) {
             jpCouponInput.value = val;
+            calculate();
+        };
+
+        // 快捷設定退稅手續費 %
+        window.setJpFee = function(val) {
+            jpFeeRateInput.value = val;
             calculate();
         };
 
@@ -371,13 +434,23 @@
         // 監聽所有輸入欄位變化
         const inputsToListen = [
             exchangeRateInput, jpPriceInput, jpTaxIncludedSelect, 
-            jpTaxRateSelect, jpCouponInput, jpTaxFreeCheckbox, 
+            jpTaxRateInput, jpCouponInput, jpTaxFreeCheckbox, jpFeeRateInput, jpFeeBaseSelect,
             hkPriceInput, hkDiscountInput
         ];
 
         inputsToListen.forEach(input => {
             input.addEventListener('input', calculate);
             input.addEventListener('change', calculate);
+        });
+
+        // 退稅勾選切換手續費區塊顯示
+        jpTaxFreeCheckbox.addEventListener('change', () => {
+            if (jpTaxFreeCheckbox.checked) {
+                jpFeeContainer.classList.remove('hidden');
+            } else {
+                jpFeeContainer.classList.add('hidden');
+            }
+            calculate();
         });
 
         // 主要計算邏輯
@@ -388,9 +461,10 @@
             // --- 1. 計算日本價格 ---
             const rawJpPrice = parseFloat(jpPriceInput.value) || 0;
             const isTaxIncluded = jpTaxIncludedSelect.value === 'true';
-            const taxRate = parseFloat(jpTaxRateSelect.value) / 100; // 0.10 or 0.08
+            const taxRate = (parseFloat(jpTaxRateInput.value) || 0) / 100;
             const couponDiscount = (parseFloat(jpCouponInput.value) || 0) / 100; // 自訂或快捷%
             const isTaxFree = jpTaxFreeCheckbox.checked;
+            const feeRate = isTaxFree ? ((parseFloat(jpFeeRateInput.value) || 0) / 100) : 0;
 
             discountValDisplay.innerText = couponDiscount > 0 ? `已套用 ${(couponDiscount * 100).toFixed(1).replace(/\.0$/, '')}% 優惠` : '無優惠 (0%)';
 
@@ -405,15 +479,38 @@
                 }
             }
 
-            // 計算最終 JPY 價
+            // 計算明細金額
             let finalJpy = 0;
-            if (isTaxFree) {
-                finalJpy = baseDutyFreePrice * (1 - couponDiscount);
-            } else {
-                finalJpy = (baseDutyFreePrice * (1 + taxRate)) * (1 - couponDiscount);
+            let taxAmt = 0;
+            let feeAmt = 0;
+            let refundAmt = 0;
+
+            if (baseDutyFreePrice > 0) {
+                const discountedBase = baseDutyFreePrice * (1 - couponDiscount);
+                taxAmt = Math.floor(discountedBase * taxRate);
+
+                if (isTaxFree) {
+                    // 依據用戶選擇的基準計算手續費 (未稅價 或 含稅價)
+                    const feeBasePrice = (jpFeeBaseSelect && jpFeeBaseSelect.value === 'taxIncluded') 
+                        ? (discountedBase + taxAmt) 
+                        : discountedBase;
+                    
+                    feeAmt = Math.floor(feeBasePrice * feeRate);
+                    refundAmt = Math.max(0, taxAmt - feeAmt);
+                    // 最終日圓總實付 = 未稅價 + 店家手續費 (相當於 含稅金額 - 退還現金)
+                    finalJpy = discountedBase + feeAmt;
+                } else {
+                    finalJpy = discountedBase + taxAmt;
+                }
             }
 
             const finalJpHkd = finalJpy * rate;
+
+            // 更新 UI 拆解明細欄位
+            bpDutyFree.innerText = `¥ ${Math.round(baseDutyFreePrice).toLocaleString()}`;
+            bpTax.innerText = `+¥ ${taxAmt.toLocaleString()}`;
+            bpFee.innerText = `-¥ ${feeAmt.toLocaleString()}`;
+            bpRefund.innerText = `¥ ${refundAmt.toLocaleString()}`;
 
             // --- 2. 計算香港價格 ---
             const rawHkPrice = parseFloat(hkPriceInput.value) || 0;
